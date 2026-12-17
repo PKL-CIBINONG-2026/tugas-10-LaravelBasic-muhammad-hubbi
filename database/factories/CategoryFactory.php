@@ -18,12 +18,12 @@ class CategoryFactory extends Factory
      */
     public function definition(): array
     {
-        $name = fake()->words(2, true);
+        $name = Str::limit(fake('en_US')->unique()->words(2, true), 20, '');
 
         return [
             'name' => $name,
-            'slug' => Str::slug($name).'-'.fake()->unique()->numerify('######'),
-            'description' => fake()->sentences(2, true),
+            'slug' => Str::slug($name).'-'.fake('en_US')->unique()->numerify('######'),
+            'description' => fake('en_US')->sentences(2, true),
         ];
     }
 }

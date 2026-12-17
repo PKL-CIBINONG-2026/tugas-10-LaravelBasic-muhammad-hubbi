@@ -16,6 +16,60 @@
         <div role="status" class="sr-only">{{ session('message') }}</div>
     @endif
 
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <form method="POST" action="{{ route('imports.store') }}" enctype="multipart/form-data" class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row" aria-label="Import post dari CSV">
+            @csrf
+            <input type="hidden" name="type" value="posts">
+            <label for="post-csv" class="sr-only">Pilih file CSV post</label>
+            <input id="post-csv" type="file" accept=".csv,text/csv" name="file" required
+                class="block w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:w-72">
+            <button type="submit" class="inline-flex shrink-0 items-center justify-center rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Import CSV</button>
+        </form>
+        <form id="searchForm" role="search" class="flex w-full flex-col gap-3 sm:w-full sm:max-w-xl sm:flex-row">
+            <label for="searchInput" class="sr-only">Cari kategori</label>
+            <div class="relative flex-1">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                    class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+                    viewBox="0 0 24 24" fill="none">
+                    <circle cx="10.8" cy="10.8" r="7.3" stroke="currentColor" stroke-width="1.8" />
+                    <path d="m16.2 16.2 4.3 4.3" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" />
+                </svg>
+                <input type="search" name="search" id="searchInput" value="{{ request('search') }}"
+                    placeholder="Cari nama postingan..."
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 ">
+            </div>
+            <button type="submit"
+                class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+                Cari post
+            </button>
+            @if (request()->filled('search'))
+                <a href="{{ route('posts.index') }}"
+                    class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                    Reset
+                </a>
+            @endif
+        </form>
+        <script>
+            document.getElementById('searchForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const url = new URL(window.location.href);
+                const keyword = document.getElementById('searchInput').value.trim();
+
+                if (keyword) {
+                    url.searchParams.set('search', keyword);
+                } else {
+                    url.searchParams.delete('search');
+                }
+
+                url.searchParams.delete('page');
+
+                window.location.href = url.toString();
+            });
+        </script>
+
+    </div>
+
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-lg divide-y divide-slate-200 text-left">
@@ -36,16 +90,19 @@
                     @forelse ($posts as $post)
                         <tr class="transition hover:bg-slate-50">
                             <td class="px-6 py-4 font-semibold text-slate-900">{{ $post->title }}</td>
-                            <td class="px-6 py-4 text-sm leading-6 text-slate-600">{{ App\Helper\TextHelper::excerptWordsByLength($post->content, 50) ?: '-' }}</td>
+                            <td class="px-6 py-4 text-sm leading-6 text-slate-600">
+                                {{ App\Helper\TextHelper::excerptWordsByLength($post->content, 50) ?: '-' }}</td>
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-2">
-                                    <a aria-label="Ubah post {{ $post->title }}"
-                                        href="{{ route('posts.edit', $post) }}"
+                                    <a aria-label="Lihat post {{ $post->title }}" href="{{ route('posts.show', $post) }}"
+                                        class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Lihat</a>
+                                    <a aria-label="Ubah post {{ $post->title }}" href="{{ route('posts.edit', $post) }}"
                                         class="rounded-lg p-2 text-indigo-600">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em"
+                                            viewBox="0 0 24 24">
                                             <path d="M0 0h24v24H0z" fill="none" />
-                                            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                                stroke-width="2">
+                                            <g fill="none" stroke="currentColor" stroke-linecap="round"
+                                                stroke-linejoin="round" stroke-width="2">
                                                 <path
                                                     d="m16.475 5.408l2.117 2.117m-.756-3.982L12.109 9.27a2.1 2.1 0 0 0-.58 1.082L11 13l2.648-.53c.41-.082.786-.283 1.082-.579l5.727-5.727a1.853 1.853 0 1 0-2.621-2.621" />
                                                 <path d="M19 15v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3" />
@@ -57,8 +114,8 @@
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" aria-label="Hapus post {{ $post->title }}"
-                                            class="rounded-lg p-2 text-red-600"><svg
-                                                xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                                            class="rounded-lg p-2 text-red-600"><svg xmlns="http://www.w3.org/2000/svg"
+                                                width="1em" height="1em" viewBox="0 0 24 24">
                                                 <path d="M0 0h24v24H0z" fill="none" />
                                                 <path fill="none" stroke="currentColor" stroke-linecap="round"
                                                     stroke-linejoin="round" stroke-width="2"
@@ -73,7 +130,8 @@
                         <tr>
                             <td colspan="3" class="px-6 py-12 text-center">
                                 <p class="font-semibold text-slate-800">Belum ada kategori</p>
-                                <p class="mt-1 text-sm text-slate-500">Tambahkan kategori pertama untuk mulai mengatur tulisan.
+                                <p class="mt-1 text-sm text-slate-500">Tambahkan kategori pertama untuk mulai mengatur
+                                    tulisan.
                                 </p>
                             </td>
                         </tr>
@@ -83,4 +141,9 @@
             </table>
         </div>
     </section>
+    @if ($posts->hasPages())
+        <div class="mt-4">
+            {{ $posts->links() }}
+        </div>
+    @endif
 @endsection

@@ -19,13 +19,13 @@ class PostFactory extends Factory
      */
     public function definition(): array
     {
-        $title = fake()->words(2, true);
+        $title = Str::limit(fake('en_US')->unique()->words(2, true), 20, '');
 
         return [
             'title' => $title,
             'slug' => Str::slug($title),
             'category_id' => Category::factory(),
-            'content' => fake()->sentences(4, true),
+            'content' => fake('en_US')->sentences(4, true),
         ];
     }
 }

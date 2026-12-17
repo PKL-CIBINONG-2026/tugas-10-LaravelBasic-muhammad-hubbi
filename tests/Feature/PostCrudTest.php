@@ -12,6 +12,8 @@ test('authenticated users can create update and delete posts', function () {
     $category = Category::factory()->create();
     $this->actingAs($user);
 
+    $this->get(route('categories.show', $category))->assertOk()->assertSee($category->name);
+
     $this->post(route('posts.store'), [
         'title' => 'Tulisan Awal',
         'category_id' => $category->id,
@@ -21,6 +23,8 @@ test('authenticated users can create update and delete posts', function () {
     $post = Post::firstOrFail();
     expect($post->user_id)->toBe($user->id)
         ->and($post->slug)->toBe('tulisan-awal');
+
+    $this->get(route('posts.show', $post))->assertOk()->assertSee($post->title);
 
     $this->get(route('posts.edit', $post))->assertOk();
 

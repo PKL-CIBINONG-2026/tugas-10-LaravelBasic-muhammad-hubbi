@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enum\UserRole;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -19,8 +20,17 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         User::firstOrCreate(
-            ['email' => 'test@example.com'],
-            ['name' => 'Test User', 'password' => 'password'],
+            ['email' => 'admin@example.com'],
+            ['name' => 'Test User', 'password' => 'password', 'role' => UserRole::ADMIN->value],
+        );
+
+        User::firstOrCreate(
+            ['email' => 'editor@example.com'],
+            ['name' => 'Test Editor', 'password' => 'password', 'role' => UserRole::EDITOR->value],
+        );
+        User::firstOrCreate(
+            ['email' => 'reader@example.com'],
+            ['name' => 'Test Reader', 'password' => 'password', 'role' => UserRole::READER->value],
         );
 
         User::factory()->count(5)->has(Post::factory()->count(5))->create();

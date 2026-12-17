@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enum\UserRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -22,11 +23,25 @@ class AuthController extends Controller
         if (Auth::attempt($data)) {
             $request->session()->regenerate();
 
-            return redirect('posts');
+            return match ($request->user()->role) {
+                UserRole::EDITOR->value, UserRole::ADMIN->value => redirect()->route('posts.index'),
+                default => redirect()->route('login'),
+            };
+
         }
 
         return back()->withErrors([
             'email' => 'Email atau Password salah',
         ])->onlyInput('email');
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/login');
     }
 }

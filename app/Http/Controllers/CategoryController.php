@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ValidateCategoryRequest;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -11,9 +12,16 @@ class CategoryController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $categories = Category::all();
+        $categories = Category::when(
+            $request->query('search'),
+            fn ($query, $search) => $query->where('name', 'like', "%{$search}%")
+        )
+            ->latest()
+            ->paginate(8)
+            ->withQueryString()
+            ->onEachSide(1);
 
         return view('categories.index', [
             'categories' => $categories,
@@ -31,10 +39,10 @@ class CategoryController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(ValidateCategoryRequest $request)
     {
         $data = $request->validate([
-            'name' => ['required', 'string'],
+            'name' => ['required', 'string', 'max:30'],
             'description' => ['required', 'string'],
         ], [
             'name.required' => 'Nama wajib diisi',
@@ -54,9 +62,13 @@ class CategoryController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Category $category)
     {
-        //
+        $posts = $category->posts()
+            ->latest()
+            ->paginate(8);
+
+        return view('categories.show', compact('category', 'posts'));
     }
 
     /**
@@ -74,7 +86,7 @@ class CategoryController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(ValidateCategoryRequest $request, string $id)
     {
         $data = $request->validate([
             'name' => ['required', 'string'],
