@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\ReaderController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -19,6 +21,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/imports/{import}', [ImportController::class, 'show'])->name('imports.show');
     Route::get('/imports/{import}/status', [ImportController::class, 'status'])->name('imports.status');
     Route::get('/imports/{import}/errors', [ImportController::class, 'errors'])->name('imports.errors');
+
+    Route::middleware('role:READER')->prefix('reader')->name('reader.')->group(function () {
+        Route::get('/', [ReaderController::class, 'dashboard'])->name('dashboard');
+        Route::get('/posts', [ReaderController::class, 'posts'])->name('posts.index');
+        Route::get('/posts/{post}', [ReaderController::class, 'show'])->name('posts.show');
+        Route::get('/comments', [ReaderController::class, 'comments'])->name('comments.index');
+        Route::post('/posts/{post}/comments', [CommentController::class, 'store'])->name('comments.store');
+        Route::put('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
+        Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+        Route::get('/profile', [ReaderController::class, 'profile'])->name('profile');
+        Route::put('/profile', [ReaderController::class, 'updateProfile'])->name('profile.update');
+    });
 
     Route::middleware('role:EDITOR')->group(function () {
         Route::resource('/posts', PostController::class);

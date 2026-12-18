@@ -25,6 +25,7 @@ class AuthController extends Controller
 
             return match ($request->user()->role) {
                 UserRole::EDITOR->value, UserRole::ADMIN->value => redirect()->route('posts.index'),
+                UserRole::READER->value => redirect()->route('reader.dashboard'),
                 default => redirect()->route('login'),
             };
 

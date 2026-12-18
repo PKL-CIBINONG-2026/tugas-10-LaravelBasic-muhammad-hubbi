@@ -59,7 +59,10 @@ class ImportController
     {
         abort_unless($import->user_id === $request->user()->id, 404);
 
-        return view('imports.show', ['import' => $import]);
+        return view('imports.show', [
+            'import' => $import,
+            'errors' => $import->errors()->orderBy('row_number')->paginate(50)->withPath(route('imports.show', $import)),
+        ]);
     }
 
     public function status(Request $request, Import $import): JsonResponse
@@ -90,7 +93,7 @@ class ImportController
 
         return view('imports.errors', [
             'import' => $import,
-            'errors' => $import->errors()->orderBy('row_number')->paginate(50),
+            'errors' => $import->errors()->orderBy('row_number')->paginate(50)->withPath(route('imports.show', $import)),
         ]);
     }
 }

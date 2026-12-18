@@ -2,33 +2,41 @@
 
 namespace App\Models;
 
+use Database\Factories\CommentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Comment extends Model
 {
-    /** @use HasFactory<\Database\Factories\CommentFactory> */
+    /** @use HasFactory<CommentFactory> */
     use HasFactory;
-        protected $fillable = [
-        "user_id",
-        "post_id",
-        "parrent",
-        "content"
+
+    protected $fillable = [
+        'user_id',
+        'post_id',
+        'parrent',
+        'content',
     ];
 
-    public function user(){
-        $this->belongsTo(User::class);
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
-    public function post(){
-        $this->belongsTo(Post::class);
+    public function post(): BelongsTo
+    {
+        return $this->belongsTo(Post::class);
     }
 
-    public function parrent(){
-        $this->belongsTo(Comment::class);
+    public function parrent(): BelongsTo
+    {
+        return $this->belongsTo(Comment::class, 'parrent');
     }
 
-    public function replies(){
-        $this->hasMany(Comment::class);
+    public function replies(): HasMany
+    {
+        return $this->hasMany(Comment::class, 'parrent');
     }
 }

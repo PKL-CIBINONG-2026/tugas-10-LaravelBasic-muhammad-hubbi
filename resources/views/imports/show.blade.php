@@ -57,8 +57,17 @@
     </section>
 
     <section id="import-errors" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div class="border-b border-slate-200 px-6 py-4">
-            <h2 class="font-semibold text-slate-900">Kesalahan per baris CSV</h2>
+        <div class="flex flex-col gap-1 border-b border-slate-200 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 class="font-semibold text-slate-900">Kesalahan per baris CSV</h2>
+                <p class="mt-1 text-sm text-slate-600">Periksa nomor baris dan perbaiki data tersebut di file CSV, lalu impor kembali.</p>
+            </div>
+            @if ($import->failed_rows > 0)
+                <span class="inline-flex w-fit items-center gap-2 rounded-full bg-red-100 px-3 py-1 text-sm font-semibold text-red-800" role="status">
+                    <span class="size-2 rounded-full bg-red-600" aria-hidden="true"></span>
+                    {{ $import->failed_rows }} {{ $import->failed_rows === 1 ? 'baris bermasalah' : 'baris bermasalah' }}
+                </span>
+            @endif
         </div>
         <div class="overflow-x-auto">
             <table class="w-full min-w-lg divide-y divide-slate-200 text-left">
@@ -69,10 +78,15 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100" id="import-errors-body">
-                    @forelse ($import->errors()->orderBy('row_number')->limit(50)->get() as $error)
-                        <tr>
-                            <td class="px-6 py-4 text-sm font-medium text-slate-900">{{ $error->row_number }}</td>
-                            <td class="px-6 py-4 text-sm text-slate-600">{{ $error->error_message }}</td>
+                    @forelse ($errors as $error)
+                        <tr class="bg-red-50/70 transition-colors hover:bg-red-100/70">
+                            <td class="whitespace-nowrap px-6 py-4 align-top text-sm font-semibold text-red-800">
+                                <span class="inline-flex items-center gap-2">
+                                    <span class="size-2 rounded-full bg-red-600" aria-hidden="true"></span>
+                                    Baris {{ $error->row_number }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 align-top text-sm leading-6 text-red-900">{{ $error->error_message }}</td>
                         </tr>
                     @empty
                         <tr>
@@ -82,6 +96,9 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+        <div id="import-errors-pagination" class="border-t border-slate-200 px-6 py-4">
+            @include('imports.pagination', ['errors' => $errors])
         </div>
     </section>
 
@@ -104,6 +121,21 @@
                 const formatted = status.replaceAll('_', ' ');
 
                 return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+            }
+
+            function renderErrorRows(errorsBody) {
+                return Array.from(errorsBody.rows).map((row) => row.outerHTML).join('');
+            }
+
+            function renderErrorPagination(template) {
+                const pagination = document.getElementById('import-errors-pagination');
+                pagination.innerHTML = template.innerHTML;
+                pagination.querySelectorAll('a').forEach((link) => {
+                    const url = new URL(link.href);
+                    const detailUrl = new URL(window.location.href);
+                    detailUrl.search = url.search;
+                    link.href = detailUrl.toString();
+                });
             }
 
             function applyImportStatus(data) {
@@ -173,6 +205,10 @@
                 const errorsBody = html.getElementById('import-errors-body');
                 if (errorsBody) {
                     document.getElementById('import-errors-body').innerHTML = errorsBody.innerHTML;
+                }
+                const errorsPagination = html.querySelector('nav[aria-label="Pagination Navigation"]')?.parentElement;
+                if (errorsPagination) {
+                    renderErrorPagination(errorsPagination);
                 }
             }
 

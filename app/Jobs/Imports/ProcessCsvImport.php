@@ -108,6 +108,12 @@ class ProcessCsvImport implements ShouldQueue
                     continue;
                 }
 
+                if ($failed >= 1000) {
+                    $this->failImport($import, 'Baris yang error sudah lebih dari 1000');
+
+                    return;
+                }
+
                 $rowsSeen++;
                 $chunk[] = $row;
 
