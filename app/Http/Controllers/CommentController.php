@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enum\UserRole;
 use App\Models\Comment;
 use App\Models\Post;
 use Illuminate\Http\RedirectResponse;
@@ -28,7 +29,10 @@ class CommentController extends Controller
 
     public function destroy(Request $request, Comment $comment): RedirectResponse
     {
-        abort_unless($comment->user_id === $request->user()->id, 403);
+        $isOwner = $comment->user_id === $request->user()->id;
+        $isAdmin = $request->user()->role === UserRole::ADMIN->value;
+
+        abort_unless($isOwner || $isAdmin, 403);
         $comment->delete();
 
         return back()->with(['success' => true, 'message' => 'Komentar berhasil dihapus.']);

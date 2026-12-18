@@ -1,25 +1,25 @@
 @if ($paginator->hasPages())
-    <nav role="navigation" aria-label="{{ __('Pagination Navigation') }}">
+    <nav role="navigation" aria-label="Navigasi halaman">
 
         <div class="flex items-center justify-between gap-2 sm:hidden">
 
             @if ($paginator->onFirstPage())
                 <span class="inline-flex cursor-not-allowed items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold leading-5 text-slate-400">
-                    {!! __('pagination.previous') !!}
+                    Sebelumnya
                 </span>
             @else
                 <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold leading-5 text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                    {!! __('pagination.previous') !!}
+                    Sebelumnya
                 </a>
             @endif
 
             @if ($paginator->hasMorePages())
                 <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold leading-5 text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                    {!! __('pagination.next') !!}
+                    Berikutnya
                 </a>
             @else
                 <span class="inline-flex cursor-not-allowed items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold leading-5 text-slate-400">
-                    {!! __('pagination.next') !!}
+                    Berikutnya
                 </span>
             @endif
 
@@ -29,17 +29,17 @@
 
             <div>
                 <p class="text-sm leading-5 text-slate-500">
-                    {!! __('Showing') !!}
+                    Menampilkan
                     @if ($paginator->firstItem())
                             <span class="font-semibold text-slate-700">{{ $paginator->firstItem() }}</span>
-                        {!! __('to') !!}
+                        sampai
                         <span class="font-semibold text-slate-700">{{ $paginator->lastItem() }}</span>
                     @else
                         {{ $paginator->count() }}
                     @endif
-                    {!! __('of') !!}
+                    dari
                     <span class="font-semibold text-slate-700">{{ $paginator->total() }}</span>
-                    {!! __('results') !!}
+                    hasil
                 </p>
             </div>
 

@@ -25,11 +25,18 @@ test('reader dashboard renders overview and editorial article sections', functio
     $this->actingAs($reader)
         ->get(route('reader.dashboard'))
         ->assertOk()
-        ->assertSee('Readspace')
-        ->assertSee('Good day, Hubbi')
-        ->assertSee('Latest articles')
-        ->assertSee('More recent articles')
+        ->assertSee('Beranda')
+        ->assertSee('Jelajahi Tulisan')
+        ->assertSee('Komentar Saya')
+        ->assertSee('Profil')
+        ->assertSee('Halo, Hubbi')
+        ->assertSee('Tulisan terbaru')
+        ->assertSee('Tulisan lainnya')
+        ->assertSee('Lanjutkan membaca')
         ->assertSee($posts->first()->title)
+        ->assertDontSee('Readspace')
+        ->assertDontSee('reader-nav-toggle')
+        ->assertDontSee('#5038F5')
         ->assertDontSee('bg-gradient-to-br');
 });
 
@@ -58,7 +65,7 @@ test('reader can search posts on explore posts page', function () {
     $this->actingAs($reader)
         ->get(route('reader.posts.index', ['search' => 'NonexistentTopic']))
         ->assertOk()
-        ->assertSee('No posts found');
+        ->assertSee('Tulisan tidak ditemukan');
 });
 
 test('reader reading an article records read history and manages only own comments', function () {
@@ -125,6 +132,64 @@ test('reader reading an article records read history and manages only own commen
     $this->assertDatabaseMissing('comments', ['id' => $ownComment->id]);
 });
 
+test('editors and admins can comment but cannot delete another users comment', function () {
+    $author = User::factory()->create(['role' => UserRole::EDITOR->value]);
+    $category = Category::factory()->create();
+    $post = Post::factory()->create([
+        'user_id' => $author->id,
+        'category_id' => $category->id,
+    ]);
+    $otherReader = User::factory()->create(['role' => UserRole::READER->value]);
+    $otherComment = Comment::create([
+        'user_id' => $otherReader->id,
+        'post_id' => $post->id,
+        'content' => 'Reader-owned comment',
+    ]);
+
+    $editor = User::factory()->create(['role' => UserRole::EDITOR->value]);
+    $this->actingAs($editor)
+        ->get(route('reader.posts.show', $post))
+        ->assertOk()
+        ->assertSee('Tulis komentar');
+
+    $this->actingAs($editor)
+        ->post(route('reader.comments.store', $post), ['content' => 'Editor comment'])
+        ->assertRedirect();
+
+    $editorComment = Comment::where('user_id', $editor->id)->firstOrFail();
+    $this->actingAs($editor)
+        ->delete(route('reader.comments.destroy', $otherComment))
+        ->assertForbidden();
+
+    $this->actingAs($editor)
+        ->delete(route('reader.comments.destroy', $editorComment))
+        ->assertRedirect();
+
+    $admin = User::factory()->create(['role' => UserRole::ADMIN->value]);
+    $this->actingAs($admin)
+        ->get(route('reader.posts.show', $post))
+        ->assertOk()
+        ->assertSee('Tulis komentar')
+        ->assertSee('Hapus komentar');
+
+    $this->actingAs($admin)
+        ->post(route('reader.comments.store', $post), ['content' => 'Admin comment'])
+        ->assertRedirect();
+
+    $adminComment = Comment::where('user_id', $admin->id)->firstOrFail();
+    $this->actingAs($admin)
+        ->delete(route('reader.comments.destroy', $otherComment))
+        ->assertRedirect();
+
+    $this->assertDatabaseMissing('comments', ['id' => $otherComment->id]);
+
+    $this->actingAs($admin)
+        ->delete(route('reader.comments.destroy', $adminComment))
+        ->assertRedirect();
+
+    $this->assertDatabaseMissing('comments', ['id' => $adminComment->id]);
+});
+
 test('reader can view and update profile information', function () {
     $reader = User::factory()->create([
         'name' => 'Initial Reader',
@@ -147,4 +212,66 @@ test('reader can view and update profile information', function () {
 
     expect($reader->fresh()->name)->toBe('Updated Reader')
         ->and($reader->fresh()->email)->toBe('updated@example.com');
+});
+
+test('editors and admins see unified sidebar with profile link and can update their profile', function () {
+    $editor = User::factory()->create([
+        'name' => 'Editor Satu',
+        'email' => 'editor@example.com',
+        'role' => UserRole::EDITOR->value,
+    ]);
+    $admin = User::factory()->create([
+        'name' => 'Admin Satu',
+        'email' => 'admin@example.com',
+        'role' => UserRole::ADMIN->value,
+    ]);
+
+    $this->get(route('profile.edit'))->assertRedirect(route('login'));
+
+    $this->actingAs($editor)
+        ->get(route('posts.index'))
+        ->assertOk()
+        ->assertSee('Tulisan')
+        ->assertSee('Import CSV')
+        ->assertSee('Profil')
+        ->assertDontSee('Kategori');
+
+    $this->actingAs($editor)
+        ->get(route('profile.edit'))
+        ->assertOk()
+        ->assertSee('Editor Satu')
+        ->assertSee(route('profile.update'));
+
+    $this->actingAs($editor)
+        ->put(route('profile.update'), [
+            'name' => 'Editor Baru',
+            'email' => 'editor.baru@example.com',
+        ])
+        ->assertRedirect();
+
+    expect($editor->fresh()->name)->toBe('Editor Baru')
+        ->and($editor->fresh()->email)->toBe('editor.baru@example.com');
+
+    $this->actingAs($admin)
+        ->get(route('categories.index'))
+        ->assertOk()
+        ->assertSee('Tulisan')
+        ->assertSee('Kategori')
+        ->assertSee('Import CSV')
+        ->assertSee('Profil');
+
+    $this->actingAs($admin)
+        ->get(route('profile.edit'))
+        ->assertOk()
+        ->assertSee('Admin Satu');
+
+    $this->actingAs($admin)
+        ->put(route('profile.update'), [
+            'name' => 'Admin Baru',
+            'email' => 'admin.baru@example.com',
+        ])
+        ->assertRedirect();
+
+    expect($admin->fresh()->name)->toBe('Admin Baru')
+        ->and($admin->fresh()->email)->toBe('admin.baru@example.com');
 });
